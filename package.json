@@ -8,7 +8,7 @@
     "build": "tsc && vite react-router build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "typecheck": "react-router typegen && tsc"
+    "gen:type": "react-router typegen"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
