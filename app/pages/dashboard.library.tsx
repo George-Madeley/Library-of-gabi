@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { ChangeEvent, useState } from "react";
 import { data, useFetcher } from "react-router";
 import usePlatform from "~/hooks/usePlatform";
 
@@ -18,7 +18,10 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { requestPermissions } from "@tauri-apps/plugin-barcode-scanner";
+import {
+  checkPermissions,
+  requestPermissions,
+} from "@tauri-apps/plugin-barcode-scanner";
 import { useNotifications } from "@toolpad/core";
 
 import type { Route } from "./+types/dashboard.library";
@@ -41,7 +44,7 @@ export default function Library() {
   const { show } = useNotifications();
 
   const [scanning, setScanning] = useState<boolean>(false);
-  const [scanned, setScanned] = useState<string>("");
+  const [isbn, setIsbn] = useState<string>("");
 
   const fetcher = useFetcher<typeof clientAction>();
   const error = fetcher.data?.error;
@@ -53,21 +56,31 @@ export default function Library() {
   const handleScan = async () => {
     if (isMobile) {
       setScanning(true);
-      const permission = await requestPermissions();
+      let permission = await checkPermissions();
+      if (permission === "prompt") {
+        permission = await requestPermissions();
+      }
       if (permission === "granted") {
         const { scan, Format } = await import(
           "@tauri-apps/plugin-barcode-scanner"
         );
-        setScanned(
-          JSON.stringify(
-            await scan({ windowed: false, formats: [Format.EAN13] })
-          )
-        );
+        const result = await scan({ windowed: false, formats: [Format.EAN13] });
+        if (result.format === Format.EAN13) {
+          setIsbn(result.content);
+        } else {
+          show(`Barcode ${result.content} not EAN-13 Format`, {
+            severity: "warning",
+          });
+        }
       } else {
         show("Without permissions, you cannot scan", { severity: "warning" });
       }
     }
     setScanning(false);
+  };
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setIsbn(event.target.value);
   };
 
   return (
@@ -83,6 +96,8 @@ export default function Library() {
                 error={!!error}
                 helperText={error}
                 disabled={loading}
+                onChange={handleChange}
+                value={isbn}
               />
               <Button type="submit" startIcon={<AddIcon />} loading={loading}>
                 Add
@@ -127,17 +142,6 @@ export default function Library() {
                 </Stack>
               </Grid>
             </Grid>
-          )}
-          {scanned && (
-            <Box
-              sx={{
-                backgroundColor: (theme) =>
-                  theme.vars?.palette.background.default,
-                overflowX: "auto",
-              }}
-            >
-              <pre>{scanned}</pre>
-            </Box>
           )}
           {fetcher.data?.json && (
             <Accordion>
