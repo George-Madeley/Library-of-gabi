@@ -1,6 +1,10 @@
+import { useState } from "react";
 import { data, useFetcher } from "react-router";
+import usePlatform from "~/hooks/usePlatform";
 
 import AddIcon from "@mui/icons-material/Add";
+import CameraAltIcon from "@mui/icons-material/CameraAlt";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
   Accordion,
   AccordionDetails,
@@ -14,10 +18,10 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { requestPermissions } from "@tauri-apps/plugin-barcode-scanner";
+import { useNotifications } from "@toolpad/core";
 
 import type { Route } from "./+types/dashboard.library";
-
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const formData = await request.formData();
   const isbn = formData.get("isbn")?.toString().trim();
@@ -31,11 +35,40 @@ export async function clientAction({ request }: Route.ClientActionArgs) {
 }
 
 export default function Library() {
+  const platform = usePlatform();
+  const isMobile = platform === "android" || platform === "ios";
+
+  const { show } = useNotifications();
+
+  const [scanning, setScanning] = useState<boolean>(false);
+  const [scanned, setScanned] = useState<string>("");
+
   const fetcher = useFetcher<typeof clientAction>();
   const error = fetcher.data?.error;
-  const loading = fetcher.state === "submitting" || fetcher.state === "loading";
+  const loading =
+    fetcher.state === "submitting" || fetcher.state === "loading" || scanning;
 
   const book = fetcher.data?.json?.docs?.at(0);
+
+  const handleScan = async () => {
+    if (isMobile) {
+      setScanning(true);
+      const permission = await requestPermissions();
+      if (permission === "granted") {
+        const { scan, Format } = await import(
+          "@tauri-apps/plugin-barcode-scanner"
+        );
+        setScanned(
+          JSON.stringify(
+            await scan({ windowed: false, formats: [Format.EAN13] })
+          )
+        );
+      } else {
+        show("Without permissions, you cannot scan", { severity: "warning" });
+      }
+    }
+    setScanning(false);
+  };
 
   return (
     <Card>
@@ -54,6 +87,15 @@ export default function Library() {
               <Button type="submit" startIcon={<AddIcon />} loading={loading}>
                 Add
               </Button>
+              {isMobile && (
+                <Button
+                  startIcon={<CameraAltIcon />}
+                  loading={loading}
+                  onClick={handleScan}
+                >
+                  Scan
+                </Button>
+              )}
             </Stack>
           </fetcher.Form>
           {book && (
@@ -85,6 +127,17 @@ export default function Library() {
                 </Stack>
               </Grid>
             </Grid>
+          )}
+          {scanned && (
+            <Box
+              sx={{
+                backgroundColor: (theme) =>
+                  theme.vars?.palette.background.default,
+                overflowX: "auto",
+              }}
+            >
+              <pre>{scanned}</pre>
+            </Box>
           )}
           {fetcher.data?.json && (
             <Accordion>

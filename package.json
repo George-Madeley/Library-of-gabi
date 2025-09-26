@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "tsc && vite react-router build",
+    "build": "tsc && react-router build",
     "preview": "vite preview",
     "tauri": "tauri",
     "gen:type": "react-router typegen"
@@ -21,6 +21,7 @@
     "@react-router/node": "^7.9.1",
     "@react-router/serve": "^7.9.1",
     "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-barcode-scanner": "~2",
     "@tauri-apps/plugin-opener": "^2",
     "@toolpad/core": "^0.16.0",
     "isbot": "^5.1.30",

@@ -1,0 +1,15 @@
+{
+  "identifier": "mobile-capability",
+  "permissions": [
+    "barcode-scanner:default",
+    "barcode-scanner:allow-scan",
+    "barcode-scanner:allow-cancel"
+  ],
+  "platforms": [
+    "android",
+    "iOS"
+  ],
+  "windows": [
+    "main"
+  ]
+}
