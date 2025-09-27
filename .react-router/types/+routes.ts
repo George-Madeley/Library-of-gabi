@@ -19,6 +19,11 @@ type Pages = {
   "/dashboard/library": {
     params: {};
   };
+  "/dashboard/library/:isbn": {
+    params: {
+      "isbn": string;
+    };
+  };
   "/loading": {
     params: {};
   };
@@ -32,15 +37,23 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/dashboard" | "/dashboard/library" | "/loading" | "/*";
+    page: "/" | "/dashboard" | "/dashboard/library" | "/dashboard/library/:isbn" | "/loading" | "/*";
   };
   "pages/dashboard.tsx": {
     id: "pages/dashboard";
-    page: "/dashboard" | "/dashboard/library";
+    page: "/dashboard" | "/dashboard/library" | "/dashboard/library/:isbn";
   };
   "pages/dashboard.library.tsx": {
     id: "pages/dashboard.library";
+    page: "/dashboard/library" | "/dashboard/library/:isbn";
+  };
+  "pages/dashboard.library._index.tsx": {
+    id: "pages/dashboard.library._index";
     page: "/dashboard/library";
+  };
+  "pages/dashboard.library.$isbn.tsx": {
+    id: "pages/dashboard.library.$isbn";
+    page: "/dashboard/library/:isbn";
   };
   "pages/dashboard._index.tsx": {
     id: "pages/dashboard._index";
