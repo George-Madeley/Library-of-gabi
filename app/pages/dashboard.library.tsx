@@ -1,4 +1,4 @@
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 import { data, useFetcher } from "react-router";
 import usePlatform from "~/hooks/usePlatform";
 
@@ -22,17 +22,81 @@ import {} from "@tauri-apps/plugin-barcode-scanner";
 import { useNotifications } from "@toolpad/core";
 
 import type { Route } from "./+types/dashboard.library";
+import { bookSchema, workDataSchema } from "~/validation/books";
+import z from "zod";
+import { DataWithResponseInit } from "~/types/router";
 
-export async function clientAction({ request }: Route.ClientActionArgs) {
-  const formData = await request.formData();
-  const isbn = formData.get("isbn")?.toString().trim();
+export const formSchema = z.object({
+  isbn: z
+    .string()
+    .min(10, {
+      error: (iss) => `${iss.input} is too small`,
+    })
+    .max(13)
+    .trim(),
+});
 
-  if (!isbn) {
-    return data({ error: "ISBN is required", json: null }, { status: 400 });
+export async function clientAction({
+  request,
+}: Route.ClientActionArgs): Promise<
+  DataWithResponseInit<{
+    errors?: {
+      form?: ReturnType<
+        typeof z.flattenError<z.infer<typeof formSchema>, string>
+      >;
+      book?: ReturnType<
+        typeof z.flattenError<z.infer<typeof bookSchema>, string>
+      >;
+    };
+    data?: z.infer<typeof bookSchema>;
+  }>
+> {
+  const formTemp = await request.formData();
+  const formRes = formSchema.safeParse(Object.fromEntries(formTemp.entries()));
+  if (!formRes.success) {
+    return data(
+      { errors: { form: z.flattenError(formRes.error) } },
+      { status: 400 }
+    );
   }
+  const formData = formRes.data;
 
-  const book = await fetch(`https://openlibrary.org/search.json?isbn=${isbn}`);
-  return { json: await book.json(), error: null };
+  const bookRes = bookSchema.safeParse(
+    await fetch(
+      `https://openlibrary.org/search.json?isbn=${formData.isbn}`
+    ).then(async (res) => await res.json())
+  );
+  if (!bookRes.success) {
+    return data(
+      { errors: { book: z.flattenError(bookRes.error) } },
+      { status: 400 }
+    );
+  }
+  const bookData: z.infer<typeof bookSchema> = bookRes.data;
+
+  const works = Object.fromEntries(
+    await Promise.all(
+      bookData.docs.map((doc) =>
+        fetch(`https://openlibrary.org${doc.key}.json`)
+          .then((res) => res.json())
+          .then((work) => {
+            const workRes = workDataSchema.safeParse(work);
+            if (workRes.success) {
+              return [doc.key, workRes.data] as const;
+            } else {
+              return [doc.key, undefined] as const;
+            }
+          })
+      )
+    )
+  );
+
+  bookData.docs = bookData.docs.map((doc) => ({
+    ...doc,
+    work: works[doc.key],
+  }));
+
+  return data({ data: bookData });
 }
 
 export default function Library() {
@@ -45,11 +109,12 @@ export default function Library() {
   const [isbn, setIsbn] = useState<string>("");
 
   const fetcher = useFetcher<typeof clientAction>();
-  const error = fetcher.data?.error;
+  const formErrors = fetcher.data?.errors?.form;
+  const bookErrors = fetcher.data?.errors?.book;
   const loading =
     fetcher.state === "submitting" || fetcher.state === "loading" || scanning;
 
-  const book = fetcher.data?.json?.docs?.at(0);
+  const book = fetcher.data?.data;
 
   const handleScan = async () => {
     if (isMobile) {
@@ -80,41 +145,63 @@ export default function Library() {
     setIsbn(event.target.value);
   };
 
+  useEffect(() => {
+    if (bookErrors) {
+      Object.entries(bookErrors.fieldErrors).map(([key, value]) =>
+        value.map((message) =>
+          show(`${key}: ${message}`, { severity: "error" })
+        )
+      );
+      Object.entries(bookErrors.formErrors).map((message) =>
+        show(`Form: ${message}`, { severity: "error" })
+      );
+    }
+  }, [bookErrors]);
+
   return (
     <Card>
       <CardContent>
         <Stack gap={3}>
           <fetcher.Form method="post">
-            <Stack direction="row" gap={1}>
-              <TextField
-                fullWidth
-                label="ISBN"
-                name="isbn"
-                error={!!error}
-                helperText={error}
-                disabled={loading}
-                onChange={handleChange}
-                value={isbn}
-              />
-              <Button type="submit" startIcon={<AddIcon />} loading={loading}>
-                Add
-              </Button>
-              {isMobile && (
-                <Button
-                  startIcon={<CameraAltIcon />}
-                  loading={loading}
-                  onClick={handleScan}
-                >
-                  Scan
+            <Grid container spacing={2} alignItems="center">
+              <Grid size="grow">
+                <TextField
+                  size="small"
+                  fullWidth
+                  label="ISBN"
+                  name={"isbn" satisfies keyof z.infer<typeof formSchema>}
+                  error={!!formErrors?.fieldErrors.isbn}
+                  helperText={formErrors?.fieldErrors.isbn}
+                  disabled={loading}
+                  onChange={handleChange}
+                  value={isbn}
+                />
+              </Grid>
+              <Grid size="auto">
+                <Button type="submit" startIcon={<AddIcon />} loading={loading}>
+                  Add
                 </Button>
-              )}
-            </Stack>
+              </Grid>
+              {
+                <Grid size={{ xs: 12, sm: "auto" }}>
+                  <Button
+                    fullWidth
+                    startIcon={<CameraAltIcon />}
+                    loading={loading}
+                    onClick={handleScan}
+                  >
+                    Scan
+                  </Button>
+                </Grid>
+              }
+            </Grid>
+            <Stack direction="row" gap={1}></Stack>
           </fetcher.Form>
-          {book && (
-            <Grid container gap={2}>
+          {book?.docs.map((doc) => (
+            <Grid container gap={2} key={doc.key}>
               <Grid
                 container
-                size={4}
+                size={{ xs: 12, sm: 4 }}
                 sx={{
                   backgroundColor: (theme) =>
                     theme.vars?.palette.background.default,
@@ -122,28 +209,31 @@ export default function Library() {
                 justifyContent="center"
                 alignItems="center"
               >
-                {book.cover_i && (
+                {doc.cover_i && (
                   <img
-                    src={`https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg`}
-                    alt={book.title}
-                    style={{ height: "100%", marginBottom: 16 }}
+                    src={`https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`}
+                    alt={doc.title}
+                    style={{ width: "100%", marginBottom: 16 }}
                   />
                 )}
               </Grid>
               <Grid size="grow">
                 <Stack gap={1}>
-                  <Typography variant="h2">{book.title}</Typography>
+                  <Typography variant="h2">{doc.title}</Typography>
                   <Typography variant="subtitle1">
-                    {book.author_name?.join(", ")}
+                    {doc.author_name?.join(", ")}
+                  </Typography>
+                  <Typography>
+                    {doc.work?.description ?? "No description"}
                   </Typography>
                 </Stack>
               </Grid>
             </Grid>
-          )}
-          {fetcher.data?.json && (
+          ))}
+          {book && (
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography>Raw Data</Typography>
+                <Typography>Book Data</Typography>
               </AccordionSummary>
               <AccordionDetails>
                 <Box
@@ -153,7 +243,7 @@ export default function Library() {
                     overflowX: "auto",
                   }}
                 >
-                  <pre>{JSON.stringify(fetcher.data.json, null, 2)}</pre>
+                  <pre>{JSON.stringify(book, null, 2)}</pre>
                 </Box>
               </AccordionDetails>
             </Accordion>

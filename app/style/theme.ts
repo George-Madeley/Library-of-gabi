@@ -26,6 +26,13 @@ const theme = createTheme({
     light: lightTheme,
   },
   palette: lightTheme.palette,
+  components: {
+    MuiButton: {
+      defaultProps: {
+        variant: "contained",
+      },
+    },
+  },
 });
 
 export default theme;
