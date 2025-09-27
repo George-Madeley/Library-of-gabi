@@ -3,7 +3,7 @@ import { Outlet } from "react-router";
 
 export default function Dashboard() {
   return (
-    <DashboardLayout>
+    <DashboardLayout sx={{ height: "100dvh" }}>
       <PageContainer>
         <Outlet />
       </PageContainer>

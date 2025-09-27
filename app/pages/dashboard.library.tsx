@@ -18,13 +18,11 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import {
-  checkPermissions,
-  requestPermissions,
-} from "@tauri-apps/plugin-barcode-scanner";
+import {} from "@tauri-apps/plugin-barcode-scanner";
 import { useNotifications } from "@toolpad/core";
 
 import type { Route } from "./+types/dashboard.library";
+
 export async function clientAction({ request }: Route.ClientActionArgs) {
   const formData = await request.formData();
   const isbn = formData.get("isbn")?.toString().trim();
@@ -56,14 +54,13 @@ export default function Library() {
   const handleScan = async () => {
     if (isMobile) {
       setScanning(true);
+      const { scan, Format, checkPermissions, requestPermissions } =
+        await import("@tauri-apps/plugin-barcode-scanner");
       let permission = await checkPermissions();
       if (permission === "prompt") {
         permission = await requestPermissions();
       }
       if (permission === "granted") {
-        const { scan, Format } = await import(
-          "@tauri-apps/plugin-barcode-scanner"
-        );
         const result = await scan({ windowed: false, formats: [Format.EAN13] });
         if (result.format === Format.EAN13) {
           setIsbn(result.content);

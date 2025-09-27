@@ -13,7 +13,6 @@ import { Branding, Navigation } from "@toolpad/core";
 import LoadingPage from "./pages/loading";
 import ReactRouterAppProvider from "./providers/RouterRouterAppProvider";
 import theme from "./style/theme";
-import { Box } from "@mui/material";
 
 const branding: Branding = {
   title: "Library of Gabi",
@@ -65,9 +64,5 @@ export function HydrateFallback() {
 }
 
 export default function App() {
-  return (
-    <Box>
-      <Outlet />
-    </Box>
-  );
+  return <Outlet />;
 }
