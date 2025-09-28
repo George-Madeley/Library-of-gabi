@@ -2,10 +2,10 @@
 
 import type { GetInfo, GetAnnotations } from "react-router/internal";
 
-type Module = typeof import("../dashboard.library.$isbn.js")
+type Module = typeof import("../library.$isbn.js")
 
 type Info = GetInfo<{
-  file: "pages/dashboard.library.$isbn.tsx",
+  file: "pages/library.$isbn.tsx",
   module: Module
 }>
 
@@ -13,14 +13,11 @@ type Matches = [{
   id: "root";
   module: typeof import("../../root.js");
 }, {
-  id: "pages/dashboard";
-  module: typeof import("../dashboard.js");
+  id: "pages/library";
+  module: typeof import("../library.js");
 }, {
-  id: "pages/dashboard.library";
-  module: typeof import("../dashboard.library.js");
-}, {
-  id: "pages/dashboard.library.$isbn";
-  module: typeof import("../dashboard.library.$isbn.js");
+  id: "pages/library.$isbn";
+  module: typeof import("../library.$isbn.js");
 }];
 
 type Annotations = GetAnnotations<Info & { module: Module, matches: Matches }, false>;

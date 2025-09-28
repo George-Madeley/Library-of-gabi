@@ -6,7 +6,6 @@ import "@fontsource/roboto/700.css";
 import { PropsWithChildren } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 
-import DashboardIcon from "@mui/icons-material/Dashboard";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import { Branding, Navigation } from "@toolpad/core";
 
@@ -24,14 +23,10 @@ const navigation: Navigation = [
     title: "Contents",
   },
   {
-    segment: "dashboard",
-    title: "Dashboard",
-    icon: <DashboardIcon />,
-  },
-  {
-    segment: "dashboard/library",
+    segment: "library",
     title: "Library",
     icon: <MenuBookIcon />,
+    pattern: "library/:isbn",
   },
 ];
 

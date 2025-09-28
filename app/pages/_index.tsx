@@ -1,7 +1,7 @@
 import { Outlet, redirect } from "react-router";
 
 export async function clientLoader() {
-  return redirect("/dashboard");
+  return redirect("/library");
 }
 
 export default function Root() {

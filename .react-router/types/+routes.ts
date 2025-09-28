@@ -13,13 +13,10 @@ type Pages = {
   "/": {
     params: {};
   };
-  "/dashboard": {
+  "/library": {
     params: {};
   };
-  "/dashboard/library": {
-    params: {};
-  };
-  "/dashboard/library/:isbn": {
+  "/library/:isbn": {
     params: {
       "isbn": string;
     };
@@ -37,27 +34,19 @@ type Pages = {
 type RouteFiles = {
   "root.tsx": {
     id: "root";
-    page: "/" | "/dashboard" | "/dashboard/library" | "/dashboard/library/:isbn" | "/loading" | "/*";
+    page: "/" | "/library" | "/library/:isbn" | "/loading" | "/*";
   };
-  "pages/dashboard.tsx": {
-    id: "pages/dashboard";
-    page: "/dashboard" | "/dashboard/library" | "/dashboard/library/:isbn";
+  "pages/library.tsx": {
+    id: "pages/library";
+    page: "/library" | "/library/:isbn";
   };
-  "pages/dashboard.library.tsx": {
-    id: "pages/dashboard.library";
-    page: "/dashboard/library" | "/dashboard/library/:isbn";
+  "pages/library._index.tsx": {
+    id: "pages/library._index";
+    page: "/library";
   };
-  "pages/dashboard.library._index.tsx": {
-    id: "pages/dashboard.library._index";
-    page: "/dashboard/library";
-  };
-  "pages/dashboard.library.$isbn.tsx": {
-    id: "pages/dashboard.library.$isbn";
-    page: "/dashboard/library/:isbn";
-  };
-  "pages/dashboard._index.tsx": {
-    id: "pages/dashboard._index";
-    page: "/dashboard";
+  "pages/library.$isbn.tsx": {
+    id: "pages/library.$isbn";
+    page: "/library/:isbn";
   };
   "pages/loading.tsx": {
     id: "pages/loading";
