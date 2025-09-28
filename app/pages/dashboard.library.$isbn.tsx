@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { data, useLoaderData } from "react-router";
 import z from "zod";
+import ImageCarousel from "~/components/ImageCarousel";
 import { DataWithResponseInit } from "~/types/router";
 import { bookSchema, workDataSchema } from "~/validation/books";
 
@@ -9,10 +10,14 @@ import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
+  Alert,
   Box,
   Card,
   CardContent,
+  Chip,
   Grid,
+  Link,
+  Skeleton,
   Stack,
   Typography,
 } from "@mui/material";
@@ -89,33 +94,83 @@ export default function Book() {
         <Card key={doc.key}>
           <CardContent>
             <Grid container gap={2}>
-              <Grid
-                container
-                size={{ xs: 12, sm: 4 }}
-                sx={{
-                  backgroundColor: (theme) =>
-                    theme.vars?.palette.background.default,
-                }}
-                justifyContent="center"
-                alignItems="center"
-              >
-                {doc.cover_i && (
-                  <img
-                    src={`https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`}
-                    alt={doc.title}
-                    style={{ width: "100%", marginBottom: 16 }}
+              {doc.work?.covers?.length && (
+                <Grid
+                  container
+                  size={{ xs: 12, sm: 4 }}
+                  sx={{
+                    position: "relative",
+                    backgroundColor: (theme) =>
+                      theme.vars?.palette.background.default,
+                  }}
+                  justifyContent="center"
+                  alignItems="center"
+                >
+                  <ImageCarousel
+                    fallback={
+                      <Skeleton
+                        variant="rectangular"
+                        sx={{ width: "100%", aspectRatio: 1 / 1.5 }}
+                      />
+                    }
+                    errorElement={
+                      <Alert sx={{ width: "100%", aspectRatio: 1 / 1.5 }}>
+                        Failed to load image
+                      </Alert>
+                    }
+                    sx={{ width: "100%", aspectRatio: 1 / 1.5 }}
+                    imgs={doc.work.covers.map((cover) => ({
+                      src: `https://covers.openlibrary.org/b/id/${cover}-L.jpg`,
+                      alt: doc.title,
+                    }))}
                   />
-                )}
-              </Grid>
+                </Grid>
+              )}
               <Grid size="grow">
-                <Stack gap={1}>
-                  <Typography variant="h2">{doc.title}</Typography>
-                  <Typography variant="subtitle1">
-                    {doc.author_name?.join(", ")}
-                  </Typography>
-                  <Typography>
-                    {doc.work?.description ?? "No description"}
-                  </Typography>
+                <Stack gap={3}>
+                  <Stack>
+                    <Typography variant="h2">{doc.title}</Typography>
+                    <Typography variant="subtitle1">
+                      {doc.author_name
+                        ?.map((author) => `${author} (author)`)
+                        .join(", ")}
+                    </Typography>
+                  </Stack>
+                  <Stack gap={1}>
+                    <Stack direction="row" gap={2}>
+                      <Typography>
+                        <b>Data Published: </b>
+                        {doc.first_publish_year ?? "Unknown"}
+                      </Typography>
+                      <Typography>
+                        <b>Editions: </b>
+                        {doc.edition_count ?? "Unknown"}
+                      </Typography>
+                    </Stack>
+                    {doc.work?.subjects?.length && (
+                      <Stack direction="row" gap={1} flexWrap="wrap">
+                        {doc.work.subjects.slice(0, 5).map((subject) => (
+                          <Chip key={subject} label={subject} />
+                        ))}
+                      </Stack>
+                    )}
+                  </Stack>
+                  <Stack gap={1}>
+                    <Typography variant="h5">About</Typography>
+                    <Typography>
+                      {doc.work?.description ?? "No description"}
+                    </Typography>
+                  </Stack>
+                  {doc.work?.links?.length && (
+                    <Stack gap={1}>
+                      <Typography variant="h5">Links</Typography>
+                      {doc.work.links.map((link) => (
+                        <Link key={link.url} href={link.url}>
+                          {link.title}
+                        </Link>
+                      ))}
+                    </Stack>
+                  )}
                 </Stack>
               </Grid>
             </Grid>
