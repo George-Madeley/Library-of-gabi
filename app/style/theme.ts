@@ -1,4 +1,4 @@
-import { ColorSystemOptions, createTheme } from "@mui/material";
+import { createTheme, type ColorSystemOptions } from "@mui/material";
 import { blue } from "@mui/material/colors";
 
 const lightTheme: ColorSystemOptions = {

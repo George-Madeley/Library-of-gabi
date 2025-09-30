@@ -1,7 +1,7 @@
 import {
-  DetailedHTMLProps,
-  ImgHTMLAttributes,
-  ReactNode,
+  type DetailedHTMLProps,
+  type ImgHTMLAttributes,
+  type ReactNode,
   useEffect,
   useState,
 } from "react";
@@ -25,7 +25,8 @@ export default function Image(props: ImageProps) {
   useEffect(() => {
     if (props.src) {
       setLoading(true);
-      onLoading && onLoading(false);
+      onLoading && onLoading(true);
+      setError(false);
     }
   }, []);
 

@@ -3,11 +3,11 @@ import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 
-import { PropsWithChildren } from "react";
+import type { PropsWithChildren } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 
 import MenuBookIcon from "@mui/icons-material/MenuBook";
-import { Branding, Navigation } from "@toolpad/core";
+import type { Branding, Navigation } from "@toolpad/core";
 
 import LoadingPage from "./pages/loading";
 import ReactRouterAppProvider from "./providers/RouterRouterAppProvider";

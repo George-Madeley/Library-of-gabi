@@ -1,13 +1,13 @@
 import {
-  DetailedHTMLProps,
-  ImgHTMLAttributes,
-  ReactNode,
+  type DetailedHTMLProps,
+  type ImgHTMLAttributes,
+  type ReactNode,
   useState,
 } from "react";
 import Image from "~/components/Image";
 import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
-import { Box, BoxProps, IconButton } from "@mui/material";
+import { Box, type BoxProps, IconButton } from "@mui/material";
 
 interface ImageCarouselProps extends BoxProps {
   imgs: DetailedHTMLProps<
@@ -22,12 +22,10 @@ export default function ImageCarousel(props: ImageCarouselProps) {
   const { fallback, errorElement, imgs, ...boxProps } = props;
 
   const [index, setIndex] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(true);
 
   return (
     <Box {...boxProps} sx={{ ...boxProps.sx, position: "relative" }}>
       <IconButton
-        loading={loading}
         sx={{
           position: "absolute",
           top: "50%",
@@ -45,6 +43,7 @@ export default function ImageCarousel(props: ImageCarouselProps) {
         <KeyboardArrowLeftIcon />
       </IconButton>
       <Image
+        key={imgs[index].src}
         fallback={fallback}
         errorElement={errorElement}
         {...imgs[index]}
@@ -55,10 +54,8 @@ export default function ImageCarousel(props: ImageCarouselProps) {
           objectFit: "contain",
           objectPosition: "center",
         }}
-        onLoading={setLoading}
       />
       <IconButton
-        loading={loading}
         sx={{
           position: "absolute",
           top: "50%",

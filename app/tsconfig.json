@@ -1,0 +1,36 @@
+{
+  "include": [
+    "../.react-router/types/**/*",
+    "./**/*",
+    "./**/.server/**/*",
+    "./**/.client/**/*"
+  ],
+  "compilerOptions": {
+    "forceConsistentCasingInFileNames": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ES2022",
+    "skipLibCheck": true,
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+
+    /* Bundler mode */
+    "baseUrl": ".",
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "moduleResolution": "bundler",
+    "outDir": "./dist",
+    "rootDir": "..",
+    "paths": { "~/*": ["./*"] },
+    "resolveJsonModule": true,
+    "rootDirs": ["..", "../.react-router/types"],
+    "types": ["vite/client"],
+
+    /* Linting */
+    "composite": true,
+    "esModuleInterop": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "strict": true
+  }
+}

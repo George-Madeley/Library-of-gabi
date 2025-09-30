@@ -1,7 +1,7 @@
 import invariant from "invariant";
 import { useParams } from "react-router";
 
-import { Breadcrumb } from "@toolpad/core/PageContainer";
+import { type Breadcrumb } from "@toolpad/core/PageContainer";
 import { useActivePage } from "@toolpad/core/useActivePage";
 
 export default function useBreadCrumbs(

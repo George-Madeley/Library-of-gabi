@@ -1,12 +1,26 @@
+import * as path from "path";
+import { fileURLToPath } from "url";
 import { defineConfig } from "vite";
-import { reactRouter } from "@react-router/dev/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
-// @ts-expect-error process is a nodejs global
-const host = process.env.TAURI_DEV_HOST;
+import { reactRouter } from "@react-router/dev/vite";
+
+const HOST = process.env.TAURI_DEV_HOST;
+const SSR = process.env.SSR;
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
-export default defineConfig(async () => ({
+export default defineConfig(({ isSsrBuild }) => ({
+  build: {
+    rollupOptions:
+      isSsrBuild && SSR
+        ? {
+            input: `${__dirname}/server/app.ts`,
+          }
+        : undefined,
+  },
   plugins: [reactRouter(), tsconfigPaths()],
   ssr: {
     // This tells Vite to treat CSS as external during SSR
@@ -23,17 +37,20 @@ export default defineConfig(async () => ({
   server: {
     port: 1420,
     strictPort: true,
-    host: host || false,
-    hmr: host
+    host: HOST || false,
+    hmr: HOST
       ? {
           protocol: "ws",
-          host,
+          host: HOST,
           port: 1421,
         }
       : undefined,
     watch: {
       // 3. tell Vite to ignore watching `src-tauri`
       ignored: ["**/src-tauri/**"],
+    },
+    proxy: {
+      "/api": "http://localhost:3000", // replace with your Express port
     },
   },
 }));

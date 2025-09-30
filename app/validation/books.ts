@@ -40,7 +40,7 @@ export const workDataSchema = z.object({
     .optional(),
 });
 
-const docSchema = z.object({
+export const docSchema = z.object({
   author_key: z.array(z.string()),
   author_name: z.array(z.string()),
   cover_edition_key: z.string().optional(),

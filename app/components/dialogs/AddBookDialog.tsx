@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Controller, SubmitHandler, useForm } from "react-hook-form";
+import { Controller, type SubmitHandler, useForm } from "react-hook-form";
 import z from "zod";
 import usePlatform from "~/hooks/usePlatform";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,7 +18,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { DialogProps, useNotifications } from "@toolpad/core";
+import { type DialogProps, useNotifications } from "@toolpad/core";
 
 export const addBookSchema = z.object({
   isbn: z
@@ -40,6 +40,9 @@ export default function AddBookDialog(props: DialogProps<void, string | null>) {
     setValue,
     formState: { errors, isLoading, isSubmitting },
   } = useForm<z.infer<typeof addBookSchema>>({
+    defaultValues: {
+      isbn: "",
+    },
     resolver: zodResolver(addBookSchema),
   });
 

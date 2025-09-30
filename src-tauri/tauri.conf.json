@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "com.george.library-of-gabi",
   "build": {
-    "beforeDevCommand": "yarn dev",
+    "beforeDevCommand": "yarn dev:app",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "yarn build",
-    "frontendDist": "../dist/client"
+    "beforeBuildCommand": "yarn build:app",
+    "frontendDist": "../dist/app/client"
   },
   "app": {
     "windows": [

@@ -5,8 +5,13 @@ import {
   useNavigate,
 } from "react-router";
 
-import { LinkProps } from "@mui/material";
-import { AppProvider, AppProviderProps, Navigate, Router } from "@toolpad/core";
+import type { LinkProps } from "@mui/material";
+import {
+  AppProvider,
+  type AppProviderProps,
+  type Navigate,
+  type Router,
+} from "@toolpad/core";
 import { mapProperties } from "@toolpad/utils/collections";
 
 const Link = forwardRef<HTMLAnchorElement, LinkProps>((props, ref) => {

@@ -2,9 +2,10 @@ import { useEffect } from "react";
 import { data, useLoaderData } from "react-router";
 import z from "zod";
 import ImageCarousel from "~/components/ImageCarousel";
-import { DataWithResponseInit } from "~/types/router";
+import type { DataWithResponseInit } from "~/types/router";
 import { bookSchema, workDataSchema } from "~/validation/books";
 
+import BookmarkAddIcon from "@mui/icons-material/BookmarkAdd";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
   Accordion,
@@ -16,6 +17,7 @@ import {
   CardContent,
   Chip,
   Grid,
+  IconButton,
   Link,
   Skeleton,
   Stack,
@@ -23,7 +25,7 @@ import {
 } from "@mui/material";
 import { PageContainer, useNotifications } from "@toolpad/core";
 
-import { Route } from "./+types/library.$isbn";
+import type { Route } from "./+types/library.$isbn";
 import useBreadCrumbs from "~/hooks/useBreadcrumbs";
 
 export async function clientLoader(args: Route.ClientLoaderArgs): Promise<
@@ -69,7 +71,7 @@ export async function clientLoader(args: Route.ClientLoaderArgs): Promise<
   return data({ data: bookData });
 }
 
-export default function Page() {
+export default function Page({ params }: Route.ComponentProps) {
   const { show } = useNotifications();
 
   const loader = useLoaderData<typeof clientLoader>();
@@ -94,6 +96,28 @@ export default function Page() {
     }
   }, [errors]);
 
+  const addBook = async () => {
+    if (!book?.docs?.[0]) return;
+    const doc = book.docs[0];
+    try {
+      const res = await fetch(`/api/book/${params.isbn}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name: doc.title }),
+      });
+      if (!res.ok) {
+        const error = await res.json();
+        show(`Error: ${error.error || "Unknown error"}`, { severity: "error" });
+      } else {
+        show(`Book added: ${doc.title}`, { severity: "success" });
+      }
+    } catch (err) {
+      show(`Network error: ${String(err)}`, { severity: "error" });
+    }
+  };
+
   return (
     <PageContainer {...pageContainer}>
       <Stack gap={3}>
@@ -117,11 +141,14 @@ export default function Page() {
                       fallback={
                         <Skeleton
                           variant="rectangular"
-                          sx={{ width: "100%", aspectRatio: 1 / 1.5 }}
+                          sx={{ width: "100%", height: "100%" }}
                         />
                       }
                       errorElement={
-                        <Alert sx={{ width: "100%", aspectRatio: 1 / 1.5 }}>
+                        <Alert
+                          sx={{ width: "100%", aspectRatio: 1 / 1.5 }}
+                          severity="error"
+                        >
                           Failed to load image
                         </Alert>
                       }
@@ -135,13 +162,22 @@ export default function Page() {
                 )}
                 <Grid size="grow">
                   <Stack gap={3}>
-                    <Stack>
-                      <Typography variant="h2">{doc.title}</Typography>
-                      <Typography variant="subtitle1">
-                        {doc.author_name
-                          ?.map((author) => `${author} (author)`)
-                          .join(", ")}
-                      </Typography>
+                    <Stack
+                      direction="row"
+                      justifyContent="space-between"
+                      alignItems="start"
+                    >
+                      <Stack>
+                        <Typography variant="h2">{doc.title}</Typography>
+                        <Typography variant="subtitle1">
+                          {doc.author_name
+                            ?.map((author) => `${author} (author)`)
+                            .join(", ")}
+                        </Typography>
+                      </Stack>
+                      <IconButton>
+                        <BookmarkAddIcon onClick={addBook} />
+                      </IconButton>
                     </Stack>
                     <Stack gap={1}>
                       <Stack direction="row" gap={2}>
