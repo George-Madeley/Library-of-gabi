@@ -1,40 +1,67 @@
 {
+  "author": "George Madeley",
+  "dependencies": {
+    "next": "16.2.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "description": "A website to search and save all available books.",
+  "devDependencies": {
+    "@commitlint/cli": "^20.5.0",
+    "@commitlint/config-conventional": "^20.5.0",
+    "@commitlint/format": "^20.5.0",
+    "@commitlint/types": "^20.5.0",
+    "@eslint/compat": "^2.0.4",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/release-notes-generator": "^14.0.3",
+    "@types/node": "^25.5.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@typescript-eslint/parser": "^8.35.0",
+    "babel-plugin-react-compiler": "1.0.0",
+    "conventional-changelog-conventionalcommits": "^9.0.0",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "16.2.2",
+    "eslint-config-prettier": "^10.1.5",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-simple-import-sort": "^13.0.0",
+    "husky": "^9.1.7",
+    "jiti": "^2.6.1",
+    "knip": "^5.85.0",
+    "lint-staged": "^16.1.2",
+    "prettier": "^3.6.2",
+    "semantic-release": "^25.0.3",
+    "ts-node": "^10.9.2",
+    "typescript": "^5",
+    "typescript-eslint": "^8.47.0"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,json,html}": [
+      "prettier --check"
+    ],
+    "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": [
+      "eslint --quiet"
+    ]
+  },
   "name": "library-of-gabi",
   "private": true,
-  "version": "0.1.0",
-  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/George-Madeley/Library-of-gabi.git"
+  },
   "scripts": {
-    "dev": "react-router dev",
-    "build": "tsc && vite react-router build",
-    "preview": "vite preview",
-    "tauri": "tauri",
-    "typecheck": "react-router typegen && tsc"
+    "build": "next build",
+    "dev": "next dev",
+    "lint": "eslint . && prettier --check .",
+    "lint:fix": "eslint --fix . && prettier --write .",
+    "prepare": "husky",
+    "release": "semantic-release",
+    "start": "next start"
   },
-  "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@fontsource/roboto": "^5.2.8",
-    "@mui/icons-material": "^7.3.2",
-    "@mui/material": "^7.3.2",
-    "@react-router/dev": "^7.9.1",
-    "@react-router/fs-routes": "^7.9.1",
-    "@react-router/node": "^7.9.1",
-    "@react-router/serve": "^7.9.1",
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2",
-    "@toolpad/core": "^0.16.0",
-    "isbot": "^5.1.30",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "react-router": "^7.9.1"
-  },
-  "devDependencies": {
-    "@tauri-apps/cli": "^2",
-    "@types/react": "^19.1.8",
-    "@types/react-dom": "^19.1.6",
-    "@vitejs/plugin-react": "^4.6.0",
-    "typescript": "~5.8.3",
-    "vite": "^7.0.4",
-    "vite-tsconfig-paths": "^5.1.4"
-  }
+  "type": "module",
+  "version": "0.1.0"
 }
