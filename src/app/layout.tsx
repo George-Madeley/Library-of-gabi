@@ -4,8 +4,9 @@ import LinearProgress from "@mui/material/LinearProgress";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import { NextAppProvider } from "@toolpad/core/nextjs";
 import { Roboto } from "next/font/google";
-import { PropsWithChildren, Suspense } from "react";
+import { Suspense } from "react";
 
+import { getSession } from "~/config/auth.config";
 import branding from "~/styles/branding";
 import theme from "~/styles/theme";
 
@@ -18,7 +19,8 @@ const roboto = Roboto({
   variable: "--font-roboto",
 });
 
-export default function RootLayout({ children }: PropsWithChildren) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const session = await getSession();
   return (
     <html className={`${roboto.variable}`} lang="en" suppressHydrationWarning>
       <body>
@@ -27,6 +29,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
             <NextAppProvider
               branding={branding}
               navigation={navigation}
+              session={session}
               theme={theme}
             >
               {children}
