@@ -5,16 +5,12 @@ import pluginReactHooks from "eslint-plugin-react-hooks";
 import pluginImportSort from "eslint-plugin-simple-import-sort";
 import globals from "globals";
 import tseslint from "typescript-eslint";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
 
 /**
  * This is the esLinter configuration file that dictates how all of the
  * type/javascript files are formatted and linted.
  */
 export default defineConfig([
-  ...nextVitals,
-  ...nextTs,
   globalIgnores([
     "node_modules/**",
     ".next/**",

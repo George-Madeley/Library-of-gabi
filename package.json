@@ -1,7 +1,15 @@
 {
   "author": "George Madeley",
   "dependencies": {
-    "next": "16.2.2",
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource/roboto": "^5.2.10",
+    "@mui/icons-material": "^7.3.9",
+    "@mui/material": "^7.3.9",
+    "@mui/material-nextjs": "^7.3.9",
+    "@toolpad/core": "^0.16.0",
+    "next": "15.5.12",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
@@ -23,9 +31,10 @@
     "babel-plugin-react-compiler": "1.0.0",
     "conventional-changelog-conventionalcommits": "^9.0.0",
     "eslint": "^9.39.4",
-    "eslint-config-next": "16.2.2",
+    "eslint-config-next": "15.5.12",
     "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-next": "^0.0.0",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-simple-import-sort": "^13.0.0",
